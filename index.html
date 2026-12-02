@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="A local-first infrastructure operations workbench for service health and incident history.">
+  <title>InfraOps — Service Health Console</title>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="main.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#top" aria-label="InfraOps home">
+        <span class="brand-symbol" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 2.8 19.4 12.6 29.2 16l-9.8 3.4L16 29.2l-3.4-9.8L2.8 16l9.8-3.4L16 2.8Z"/><circle cx="16" cy="16" r="3"/></svg></span>
+        <span class="brand-copy"><strong>infra<span>ops</span></strong><small>OPERATIONS CONSOLE</small></span>
+      </a>
+      <div class="header-center"><span class="environment-dot"></span><span>PRODUCTION</span><span class="header-separator">/</span><span class="header-dim">GLOBAL INFRASTRUCTURE</span></div>
+      <div class="header-actions">
+        <span class="local-indicator"><span class="pulse-dot"></span>LOCAL CONSOLE</span>
+        <button class="icon-button" id="reset-data" type="button" title="Reset demo data" aria-label="Reset demo data">↻</button>
+      </div>
+    </header>
+
+    <main id="top" class="content">
+      <section class="intro-row" aria-labelledby="page-title">
+        <div><p class="eyebrow"><span class="eyebrow-line"></span>OPERATIONS / SERVICE HEALTH</p><h1 id="page-title">Service health</h1><p class="intro-copy">A clear view of your critical infrastructure, all in one place.</p></div>
+        <div class="intro-actions"><button class="button button-quiet" id="import-button" type="button"><span aria-hidden="true">⇧</span> Import JSON</button><button class="button button-quiet" id="export-button" type="button"><span aria-hidden="true">⇩</span> Export JSON</button><button class="button button-primary" id="add-service" type="button"><span class="add-icon">+</span> Add service</button><input id="import-file" type="file" accept="application/json,.json" hidden></div>
+      </section>
+
+      <section class="kpi-grid" id="kpi-grid" aria-label="Operational key metrics"></section>
+
+      <section class="workspace-grid">
+        <section class="panel service-panel" aria-labelledby="services-heading">
+          <div class="section-heading">
+            <div><div class="title-line"><span class="section-kicker">01</span><h2 id="services-heading">Service inventory</h2><span class="count-chip" id="service-count">0</span></div><p class="section-subtitle">Manage and monitor your production services.</p></div>
+            <span class="updated-label"><span class="live-dot"></span>LIVE STATUS</span>
+          </div>
+          <div class="filter-bar">
+            <label class="search-field"><span aria-hidden="true">⌕</span><input id="search-input" type="search" placeholder="Search services..." aria-label="Search services"></label>
+            <label class="filter-field"><span class="filter-label">Category</span><select id="category-filter" aria-label="Filter by category"><option value="">All categories</option><option value="network">Network</option><option value="identity">Identity</option><option value="compute">Compute</option><option value="storage">Storage</option><option value="messaging">Messaging</option></select></label>
+            <label class="filter-field"><span class="filter-label">State</span><select id="status-filter" aria-label="Filter by operational state"><option value="">All states</option><option value="operational">Operational</option><option value="degraded">Degraded</option><option value="maintenance">Maintenance</option><option value="outage">Outage</option></select></label>
+            <button class="filter-reset" id="clear-filters" type="button" hidden>Clear</button>
+          </div>
+          <div class="service-list" id="service-list" aria-live="polite"></div>
+          <div class="service-footer"><span id="service-footer-text"></span><span><span class="keycap">↵</span> Select a service to edit</span></div>
+        </section>
+
+        <aside class="panel timeline-panel" aria-labelledby="timeline-heading">
+          <div class="section-heading timeline-heading"><div><div class="title-line"><span class="section-kicker">02</span><h2 id="timeline-heading">Incident timeline</h2><span class="count-chip" id="incident-count">0</span></div><p class="section-subtitle">State changes and operational events.</p></div><span class="timeline-mark" aria-hidden="true">◷</span></div>
+          <div class="timeline-filters"><span>RECENT ACTIVITY</span><span class="timeline-live"><i></i> UP TO DATE</span></div>
+          <div class="timeline-list" id="timeline-list" aria-live="polite"></div>
+          <div class="timeline-footer"><span>Incident history is saved in this browser.</span><button id="show-all-incidents" class="text-action" type="button">Show all</button></div>
+        </aside>
+      </section>
+      <footer class="app-footer"><span><span class="footer-mark">◆</span> INFRAOPS WORKBENCH <span class="footer-divider">/</span> STATIC LOCAL APP</span><span>Changes persist in this browser <span class="footer-divider">·</span> <button class="footer-reset" id="reset-link" type="button">Reset demo data</button></span></footer>
+    </main>
+  </div>
+
+  <dialog class="service-dialog" id="service-dialog" aria-labelledby="dialog-title">
+    <form id="service-form" novalidate>
+      <div class="dialog-heading"><div><p class="eyebrow">SERVICE CONFIGURATION</p><h2 id="dialog-title">Add service</h2><p class="dialog-copy" id="dialog-copy">Register a service in your infrastructure inventory.</p></div><button class="dialog-close" type="button" aria-label="Close dialog">×</button></div>
+      <input id="service-id" type="hidden">
+      <label class="form-field">Service name <span class="required">*</span><input id="service-name" name="name" type="text" placeholder="e.g. Global API Gateway" maxlength="100" required autocomplete="off"><span class="field-error" id="name-error"></span></label>
+      <label class="form-field">Identifier <span class="required">*</span><input id="service-slug" name="slug" type="text" placeholder="global-api-gateway" maxlength="100" required autocomplete="off"><span class="field-hint">Lowercase letters, numbers, and hyphens.</span><span class="field-error" id="slug-error"></span></label>
+      <div class="form-row"><label class="form-field">Category <span class="required">*</span><select id="service-category" name="category" required><option value="network">Network</option><option value="identity">Identity</option><option value="compute">Compute</option><option value="storage">Storage</option><option value="messaging">Messaging</option></select></label><label class="form-field">Operational state <span class="required">*</span><select id="service-status" name="status" required><option value="operational">Operational</option><option value="degraded">Degraded</option><option value="maintenance">Maintenance</option><option value="outage">Outage</option></select></label></div>
+      <label class="form-field">Service description <span class="optional">OPTIONAL</span><textarea id="service-description" name="description" rows="3" maxlength="500" placeholder="What does this service do?"></textarea></label>
+      <label class="form-field root-cause-field" id="root-cause-wrap" hidden>State change note <span class="optional">OPTIONAL · ADDED TO INCIDENT</span><textarea id="root-cause" name="rootCause" rows="2" maxlength="300" placeholder="What caused this change? Include a brief operational note."></textarea></label>
+      <p class="status-notice" id="status-notice" hidden><span>ⓘ</span> A state change automatically adds an entry to the incident timeline.</p>
+      <div class="form-error" id="form-error" role="alert"></div>
+      <div class="dialog-actions"><button class="button button-danger-quiet" id="delete-service" type="button" hidden>Delete service</button><span class="actions-spacer"></span><button class="button button-quiet dialog-cancel" type="button">Cancel</button><button class="button button-primary" id="save-service" type="submit">Add service</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title"><div class="confirm-content"><div class="confirm-icon">!</div><h2 id="confirm-title">Reset local data?</h2><p id="confirm-copy">This replaces your current inventory and incident history with the original demo data.</p><div class="dialog-actions"><button class="button button-quiet" id="confirm-cancel" type="button">Cancel</button><button class="button button-danger" id="confirm-accept" type="button">Reset data</button></div></div></dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
